@@ -1,0 +1,17 @@
+{
+  "name": "alifeo-outreach",
+  "version": "1.0.0",
+  "description": "Google Maps B2B lead scraper and cold email outreach pipeline for Alifeo (Brass City of India)",
+  "type": "module",
+  "scripts": {
+    "clean": "node src/clean-leads.mjs",
+    "send:dry": "node src/send-emails.mjs --dry-run",
+    "send": "node src/send-emails.mjs --send"
+  },
+  "dependencies": {
+    "csv-parse": "^5.6.0",
+    "csv-stringify": "^6.5.2",
+    "dotenv": "^16.4.7",
+    "nodemailer": "^6.10.0"
+  }
+}

@@ -1,0 +1,11 @@
+.env
+*.env
+web/.env
+node_modules/
+web/node_modules/
+web/dist/
+.wrangler/
+bin/*.exe
+data/
+daily-csv/
+*.log
