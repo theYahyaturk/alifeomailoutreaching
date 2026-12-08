@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { stringify } from 'csv-stringify/sync';
+import { scoreLead } from './scorer.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -65,6 +66,7 @@ function main() {
     if (!validEmail) continue;
 
     seenEmails.add(validEmail);
+    const scored = scoreLead({ ...row, email: validEmail });
     cleaned.push({
       business_name: (row.title || row.name || '').trim(),
       email: validEmail,
@@ -72,13 +74,22 @@ function main() {
       address: (row.address || '').trim(),
       website: (row.website || '').trim(),
       phone: (row.phone || '').trim(),
+      lead_tier: scored.lead_tier,
+      lead_score: scored.lead_score,
     });
   }
+
+  cleaned.sort((a, b) => b.lead_score - a.lead_score);
+  const tierCounts = cleaned.reduce((acc, r) => {
+    acc[r.lead_tier] = (acc[r.lead_tier] || 0) + 1;
+    return acc;
+  }, {});
 
   const csvOut = stringify(cleaned, { header: true });
   fs.writeFileSync(OUTPUT_CSV, csvOut, 'utf8');
 
   console.log(`Processed ${rows.length} scraped rows -> ${cleaned.length} clean unique leads with valid emails.`);
+  console.log(`Lead Tiers: HIGH=${tierCounts.HIGH || 0}, MEDIUM=${tierCounts.MEDIUM || 0}, LOW=${tierCounts.LOW || 0}`);
   console.log(`Saved to: ${OUTPUT_CSV}`);
 }
 
